@@ -118,6 +118,14 @@ export async function fetchSiteBootstrap(options?: {
   return fetchPublicJson<SiteBootstrap>("/bootstrap", options);
 }
 
+export async function fetchSitePost<TPost = SitePost>(
+  slug: string,
+  options?: { fresh?: boolean; revalidate?: number }
+): Promise<TPost | null> {
+  const data = await fetchPublicJson<{ post?: TPost }>(`/post/${encodeURIComponent(slug)}`, options);
+  return data?.post || null;
+}
+
 export async function fetchSiteFeed<TPost = SitePost>(
   limit = 50,
   options?: { fresh?: boolean; revalidate?: number; category?: string; task?: string }
