@@ -1,5 +1,5 @@
 import { SITE_CONFIG, type TaskKey } from "./site-config";
-import { fetchSiteFeed, type SiteFeed, type SitePost } from "./site-connector";
+import { fetchSiteFeed, fetchSitePost, type SiteFeed, type SitePost } from "./site-connector";
 import { getMockPostsForTask } from "./mock-posts";
 import { isValidCategory } from "./categories";
 import { getHomeEditorialMockPosts } from "./home-editorial-mock";
@@ -91,6 +91,10 @@ export const fetchTaskPostBySlug = async (task: TaskKey, slug: string) => {
     feed?.posts.find((post) => post.slug === slug && getPostType(post) === type) || null;
 
   try {
+    // Look the post up directly so older posts outside the feed window still resolve.
+    const direct = await fetchSitePost<SitePost>(slug, { revalidate: 120 });
+    if (direct && getPostType(direct) === type) return direct;
+
     const cachedFeed = await fetchSiteFeed(200, { revalidate: 120 });
     const cachedMatch = resolveFromFeed(cachedFeed);
     if (cachedMatch) return cachedMatch;
